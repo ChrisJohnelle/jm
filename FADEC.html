@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FADEC</title>
+    <style>
+        body {
+            background: #0b0f14;
+            color: #00ffcc;
+            font-family: "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00e6ff;
+            letter-spacing: 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #111821;
+            border: 1px solid #1f2a36;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #00e6ff33;
+        }
+
+        .title {
+            color: #00e6ff;
+            margin-bottom: 10px;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+        }
+
+        button {
+            background: #00e6ff;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .statusText {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        img {
+            width: 100%;
+            max-width: 180px;
+            display: block;
+            margin: 10px auto;
+        }
+
+        .value {
+            font-size: 20px;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+
+<h1>FADEC SIMULATOR</h1>
+
+<div class="grid">
+
+    <!-- INPUT -->
+    <div class="panel">
+        <div class="title">1. INPUTS</div>
+
+		<img id="" src="fann.png" alt="">
+        <label>Wind Volume: <span id="throttleVal">50</span>%</label>
+        <input type="range" id="throttle" min="0" max="100" value="50"
+               oninput="updateThrottle(this.value)">
+
+        <p>Ambient Temp: 15°C</p>
+        <p>Mode: AUTO</p>
+
+        <button onclick="runSim()">RUN SIMULATION</button>
+    </div>
+
+    <!-- LOGIC -->
+    <div class="panel center">
+        <div class="title">2. FADEC LOGIC</div>
+        <p>Fuel = Airflow / 15</p>
+        <p>✔ Check EGT (internal)</p>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="panel center">
+        <div class="title">3. ENGINE STATUS</div>
+
+        <p>Fan Speed (N1): <span id="n1" class="value">-</span></p>
+        <img id="statusImg" src="rpm.jpg" alt="Fan Speed">
+
+        <p>Fuel Flow: <span id="fuel" class="value">-</span></p>
+
+
+        <div id="statusBox" class="statusText">Engine Stable</div>
+    </div>
+
+</div>
+
+<script>
+function updateThrottle(val) {
+    document.getElementById("throttleVal").innerText = val;
+}
+
+function runSim() {
+    let throttle = parseFloat(document.getElementById("throttle").value);
+
+    let n1 = throttle * 100;
+    let airflow = throttle * 1;
+    let egt = airflow * 15;
+    let fuel = n1 / 15;
+
+    let statusBox = document.getElementById("statusBox");
+    let statusImg = document.getElementById("statusImg");
+
+    // FADEC Logic
+    if (egt > 1000) {
+        fuel *= 0.8;
+
+        statusBox.innerText = "FADEC WARNING: Reducing Fuel";
+        statusBox.style.color = "#ff4d4d";
+		statusBox.style.borderColor = "#ff4d4d"; // warning
+
+        statusImg.src = "rpm.jpg";
+    } else {
+        statusBox.innerText = "Engine Stable. Fuel Optimized";
+        statusBox.style.color = "#00ff88";
+		statusBox.style.borderColor = "#00ff88"; // stable
+
+        statusImg.src = "rpm.jpg";
+    }
+	document.getElementById("n1").innerText = n1 + " RPM";
+
+    // Update fuel
+    document.getElementById("fuel").innerText = fuel.toFixed(2);
+
+    // Fan speed image can also change slightly if you want (optional upgrade)
+    document.getElementById("n1Img").style.filter =
+        "hue-rotate(" + (throttle * 1.2) + "deg)";
+}
+</script>
+
+</body>
+</html>
